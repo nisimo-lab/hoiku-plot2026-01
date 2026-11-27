@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>保育室 行動記録</title>
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --ink:#1f2933; --sub:#667085; --line:#d8dce3;
+  --accent:#2563eb; --accent-d:#1d4ed8; --child:#2563eb; --teacher:#d97706;
+  --danger:#dc2626; --ok:#16a34a; --tray:#f4efe0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=time],select{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0;-webkit-user-select:text;user-select:text}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+button:active{background:#eef2ff}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:active{background:var(--accent-d)}
+button.danger{color:var(--danger);border-color:#f3b4b4}
+button.on{background:#e0e9ff;border-color:var(--accent);color:var(--accent-d);font-weight:600}
+button.sm{min-height:32px;padding:0 8px;font-size:13px}
+.hdr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hdr h1{font-size:15px;margin:0 6px 0 0;font-weight:700;white-space:nowrap}
+#clock{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;min-width:150px;text-align:center;padding:0 4px}
+#clock.run{color:var(--ok)}
+.grow{flex:1}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;background:#fafbfc;border-bottom:1px solid var(--line)}
+.tools .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.tools label{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.main{flex:1;display:flex;min-height:0}
+.stagecol{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#viewport{flex:1;overflow:auto;background:#d9dde3;display:flex;min-height:0;position:relative}
+#stage{flex:none;margin:auto;background:#fff;touch-action:none;display:block;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.tok{cursor:grab}
+.bottom{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.actbar{display:flex;gap:6px;align-items:center}
+.actbar input[type=text]{flex:1;min-height:44px;font-size:18px}
+.actbar button{min-height:44px}
+#micBtn.rec{background:var(--danger);border-color:var(--danger);color:#fff;font-weight:700}
+#micStatus{font-size:12px;color:var(--sub);min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dual{position:relative;height:36px;flex:1;min-width:240px}
+.dual .track{position:absolute;left:14px;right:14px;top:16px;height:4px;background:var(--line);border-radius:2px}
+.dual .fill{position:absolute;top:16px;height:4px;background:var(--accent);border-radius:2px}
+.dual input[type=range]{position:absolute;left:0;top:0;width:100%;height:36px;margin:0;background:transparent;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input[type=range]::-webkit-slider-runnable-track{background:transparent;height:36px;border:0}
+.dual input[type=range]::-moz-range-track{background:transparent;height:36px;border:0}
+.dual input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;margin-top:4px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+#rangeLabel{font-size:14px;font-variant-numeric:tabular-nums;min-width:200px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding:0 8px}
+.side{width:360px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:0;min-height:42px;background:#fafbfc;border-bottom:3px solid transparent}
+.tabs button.on{background:#fff;border-bottom-color:var(--accent)}
+#panel{flex:1;overflow:auto;padding:10px;font-size:14px;-webkit-user-select:text}
+.row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #eef0f3}
+.row.sel{background:#eef4ff}
+.row input[type=text]{flex:1}
+.row input[type=time]{width:132px;padding:4px 6px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #9aa3af;cursor:pointer;padding:0;min-height:0;flex:none}
+.sw.sel{box-shadow:0 0 0 3px #111}
+.swrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:15px;color:#fff;font-weight:700;font-size:13px;padding:0 4px;flex:none}
+.small{font-size:12px;color:var(--sub)}
+.h{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .badge{min-width:40px;height:40px;border-radius:20px;border:3px solid transparent;cursor:pointer}
+.chips .badge.sel{border-color:#111}
+.chips .badge.gone{opacity:.35}
+.kv{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#111c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:80vw;pointer-events:none;opacity:0;transition:opacity .2s;z-index:50}
+#toast.show{opacity:1}
+.save{font-size:12px;color:var(--sub)}
+.help p{margin:4px 0}
+@media (max-width:860px){
+  .main{flex-direction:column}
+  .side{width:auto;height:38%;border-left:0;border-top:1px solid var(--line)}
+  #clock{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>保育室 行動記録</h1>
+  <div id="clock">08:00</div>
+  <button id="btnStart" class="primary">▶ 開始</button>
+  <button id="btnPause">⏸ 一時停止</button>
+  <input type="time" id="setTime" step="1" min="08:00:00" max="16:00:00" value="08:00:00" title="時刻を指定">
+  <button id="btnSetTime" class="sm">時刻を設定</button>
+  <label class="small" title="A3用紙に印刷した図面の縮尺">A3 縮尺 1/<select id="scaleSel"><option>50</option><option>100</option><option>200</option><option>300</option><option>400</option><option>500</option></select></label>
+  <span id="diaLbl" class="small"></span>
+  <select id="speed" title="再生速度（動画の速度に合わせる）">
+    <option value="0.5">×0.5</option><option value="1" selected>×1</option>
+    <option value="1.5">×1.5</option><option value="2">×2</option>
+  </select>
+  <span class="grow"></span>
+  <button id="btnZoomOut" class="sm">－</button>
+  <span id="zoomLbl" class="small">100%</span>
+  <button id="btnZoomIn" class="sm">＋</button>
+  <span id="saveInd" class="save">未保存</span>
+</div>
+
+<div class="tools" id="toolbar">
+  <button data-tool="move" class="on">👆 移動・選択</button>
+  <button data-tool="place">➕ 配置</button>
+  <span class="sep"></span>
+  <button data-tool="rect">▭ エリア(四角)</button>
+  <button data-tool="poly">⬠ エリア(多角形)</button>
+  <button data-tool="edit">✎ エリア編集</button>
+  <span class="sep"></span>
+  <span id="toolCtx" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"></span>
+</div>
+
+<div class="main">
+  <div class="stagecol">
+    <div id="viewport">
+      <svg id="stage" xmlns="http://www.w3.org/2000/svg">
+        <g id="gImg"><rect id="planBlank" x="0" y="0" width="1200" height="800" fill="#fff"/><image id="planImg" x="0" y="0" preserveAspectRatio="none"/></g>
+        <g id="gTray"></g>
+        <g id="gAreas"></g>
+        <g id="gTraj"></g>
+        <g id="gTok"></g>
+        <g id="gDraft"></g>
+        <g id="gHandles"></g>
+      </svg>
+    </div>
+    <div class="bottom">
+      <div class="actbar">
+        <input type="text" id="actIn" placeholder="行為を入力（例：11番、ままごと遊び）" autocomplete="off" enterkeyhint="done">
+        <button id="micBtn" title="音声入力">🎤 音声</button>
+        <button id="actBtn" class="primary">記録</button>
+      </div>
+      <div id="micStatus"></div>
+      <div class="rangebox">
+        <button id="btnFollow" class="sm on">⏱ 現在時刻に追従</button>
+        <button id="btnAll" class="sm">全時間</button>
+        <span id="rangeLabel"></span>
+        <label class="small">開始 <input type="time" step="1" min="08:00:00" max="16:00:00" id="rsT" value="08:00:00"></label>
+        <label class="small">終了 <input type="time" step="1" min="08:00:00" max="16:00:00" id="reT" value="16:00:00"></label>
+        <label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="chkLatest"> 終了時刻の位置のみ</label>
+      </div>
+      <div class="dual" id="dual">
+        <div class="track"></div><div class="fill" id="fill"></div>
+        <input type="range" id="rs" min="0" max="28800" step="1" value="0">
+        <input type="range" id="re" min="0" max="28800" step="1" value="28800">
+      </div>
+      <div class="ticks"><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="tabs" id="tabs">
+      <button data-tab="log" class="on">行為</button>
+      <button data-tab="areas">エリア</button>
+      <button data-tab="persons">人物・軌跡</button>
+      <button data-tab="data">設定・データ</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileJson" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ============ 基本 ============ */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY_SEC = 8*3600;           // 8:00〜16:00
+const COLORS = ['#2563eb','#16a34a','#d97706','#9333ea','#dc2626','#0891b2','#be185d','#65a30d'];
+const KIND = {child:{label:'園児',color:'#2563eb'}, teacher:{label:'先生',color:'#d97706'}};
+
+/* 保存対象のデータ */
+let S = {
+  v:1,
+  plan:null,                      // {src,w,h}
+  areas:[],                       // {id,name,pts:[{x,y}]}
+  persons:{},                     // num -> {kind,smooth,tension}
+  events:[],                      // {id,pid,t(sec),x,y}
+  actions:[],                     // {id,pid,t(sec),text}
+  settings:{size:1,scale:50,showActions:true,latestOnly:false,trajAll:false},
+  clock:{base:0,snap:0},
+  nextId:1
+};
+/* 画面だけの状態 */
+const U = {
+  tool:'move', follow:true, s:0, e:DAY_SEC, running:false, startedAt:0, speed:1,
+  placeNum:1, placeKind:'child', poly:[], rect:null, selArea:null,
+  sel:null, selEv:null, tab:'log', zoom:1, drag:null, listening:false, lastSec:-1, logOnlySel:false, placeColor:null
+};
+let idx = {};   // pid -> 時刻順のイベント
+
+/* ============ 時刻 ============ */
+function nowSec(){
+  if(!U.running) return S.clock.base;
+  return Math.min(DAY_SEC, S.clock.base + (Date.now()-U.startedAt)/1000*U.speed);
+}
+const nowInt = () => Math.floor(nowSec());
+function fmt(sec){
+  sec=Math.floor(sec); const t=8*3600+sec, p=n=>String(n).padStart(2,'0');
+  return p(Math.floor(t/3600))+':'+p(Math.floor(t/60)%60)+':'+p(t%60);
+}
+const fmtS = fmt;
+function fmtDur(sec){ const m=Math.floor(sec/60), s=sec%60; return (m?m+'分':'')+(s||!m?s+'秒':''); }
+function hmToSec(str){
+  const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(str||''); if(!m) return null;
+  return clamp(((+m[1])*3600+(+m[2])*60+(+(m[3]||0)))-8*3600,0,DAY_SEC);
+}
+function startTimer(){
+  if(U.running) return;
+  if(S.clock.base>=DAY_SEC) S.clock.base=0;
+  U.running=true; U.startedAt=Date.now(); U.follow=true; refresh();
+}
+function pauseTimer(){
+  if(!U.running) return;
+  S.clock.base=nowSec(); U.running=false; refresh(); save();
+}
+function setClock(sec){
+  S.clock.base=clamp(sec,0,DAY_SEC); if(U.running) U.startedAt=Date.now();
+  refresh(); save();
+}
+setInterval(()=>{
+  if(U.running && nowSec()>=DAY_SEC){ pauseTimer(); toast('16:00 になったので停止しました'); }
+  updateClock();
+  const n=nowInt();
+  if(U.follow && !U.drag && n!==U.lastSec){
+    const last=U.lastSec; U.lastSec=n; renderSlider();
+    /* 現在時刻を過ぎて表示が変わるイベント・行為があるときだけ描き直す */
+    if(S.events.some(e=>e.t>last&&e.t<=n) || S.actions.some(a=>a.t>last&&a.t<=n)) renderStage();
+  }
+},250);
+function updateClock(){
+  $('clock').textContent=fmt(nowSec());
+  $('clock').classList.toggle('run',U.running);
+  $('btnStart').disabled=U.running; $('btnPause').disabled=!U.running;
+}
+
+/* ============ 幾何 ============ */
+const dims = () => S.plan ? {w:S.plan.w,h:S.plan.h} : {w:1200,h:800};
+const trayW = () => Math.round(dims().w*0.12);
+/* 丸の大きさ：A3 用紙（長辺420mm）に 1/縮尺 で印刷した図面とみなす。
+   1/50 で直径12mm（実寸0.6m）。同じ実寸のまま、縮尺が小さくなるほど紙上では小さくなる */
+const PAPER_LONG_MM = 420, SCALES=[50,100,200,300,400,500];
+const pxPerMm = () => { const {w,h}=dims(); return Math.max(w,h)/PAPER_LONG_MM; };
+const circleMm = () => 12*50/(S.settings.scale||50);
+const sizeK = () => clamp(+S.settings.size||1,0.1,1);                // 微調整（A3・縮尺の大きさが上限）
+const baseR = () => circleMm()/2*pxPerMm()*sizeK();      // 丸の半径
+const uiR = () => dims().h/38;                                    // エリア名・操作用の点など、縮尺に関係なく読める大きさ
+const lblR = () => Math.max(baseR(), uiR()*0.6);                 // 丸の周りの文字（行為名・時刻）
+const isUnk = ev => ev.x > dims().w;
+function pip(x,y,pts){
+  let c=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const a=pts[i],b=pts[j];
+    if((a.y>y)!==(b.y>y) && x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x) c=!c;
+  }
+  return c;
+}
+function polyArea(p){ let s=0; for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length]; s+=a.x*b.y-b.x*a.y;} return Math.abs(s/2); }
+function areaAt(x,y){
+  let best=null,ba=Infinity;
+  for(const a of S.areas){ if(pip(x,y,a.pts)){ const ar=polyArea(a.pts); if(ar<ba){ba=ar;best=a;} } }
+  return best;
+}
+const areaName = a => a ? (a.name || 'エリア'+(S.areas.indexOf(a)+1)) : '';
+const placeName = ev => isUnk(ev) ? '不明エリア' : areaName(areaAt(ev.x,ev.y));
+
+/* ============ イベント ============ */
+function buildIdx(){
+  idx={};
+  for(const ev of S.events) (idx[ev.pid]??=[]).push(ev);
+  for(const k in idx) idx[k].sort((a,b)=>a.t-b.t);
+}
+function ensurePerson(pid,kind,color){
+  if(!S.persons[pid]) S.persons[pid]={kind:kind||'child',color:color||null,smooth:false,tension:1};
+}
+function addMove(pid,x,y,sec){
+  sec=Math.floor(sec);
+  let ev=S.events.find(e=>e.pid===pid && e.t===sec);
+  if(ev){ ev.x=x; ev.y=y; ev.t=sec; }
+  else { ev={id:S.nextId++,pid,t:sec,x,y}; S.events.push(ev); }
+  return ev;
+}
+function range(){ if(U.follow){const m=nowInt(); return [m,m];} return [U.s,U.e]; }
+function pointsFor(list,s,e){
+  let base=null; const inR=[];
+  for(const ev of list){
+    const m=ev.t;
+    if(m<=s) base=ev; else if(m<=e) inR.push(ev); else break;
+  }
+  return base?[base,...inR]:inR;
+}
+function lastActionOf(pid,e){
+  let best=null;
+  for(const a of S.actions){ if(a.pid===pid && a.t<=e && (!best||a.t>=best.t)) best=a; }
+  return best;
+}
+
+/* ============ 描画 ============ */
+function renderPlanImage(){
+  const {w,h}=dims();
+  const img=$('planImg'), blank=$('planBlank');
+  blank.setAttribute('width',w); blank.setAttribute('height',h);
+  if(S.plan){ img.setAttribute('href',S.plan.src); img.setAttribute('width',w); img.setAttribute('height',h); img.style.display=''; }
+  else { img.removeAttribute('href'); img.style.display='none'; }
+  fit();
+}
+function fit(){
+  const vp=$('viewport'); const {w,h}=dims(); const VBW=w+trayW();
+  const sc=Math.min((vp.clientWidth-16)/VBW,(vp.clientHeight-16)/h);
+  if(!(sc>0)) return;
+  $('stage').style.width=(VBW*sc*U.zoom)+'px';
+  $('stage').style.height=(h*sc*U.zoom)+'px';
+  $('zoomLbl').textContent=Math.round(U.zoom*100)+'%';
+}
+new ResizeObserver(fit).observe($('viewport'));
+
+function personColor(pid){ const p=S.persons[pid]||{}; return p.color || KIND[p.kind||'child'].color; }
+const PALETTE=['#2563eb','#16a34a','#dc2626','#9333ea','#d97706','#0891b2','#be185d','#65a30d','#111827','#9ca3af'];
+function swHtml(cur,attr){
+  return `<button class="sm ${cur?'':'on'}" data-${attr}="">区分の色</button>`+
+    PALETTE.map(c=>`<button class="sw ${cur===c?'sel':''}" style="background:${c}" data-${attr}="${c}" title="${c}"></button>`).join('')+
+    `<input type="color" data-${attr}-c value="${cur||'#2563eb'}" title="好きな色を選ぶ">`;
+}
+function tokenSvg(ev,R,opacity,selected){
+  const col=personColor(ev.pid);
+  const ex=isUnk(ev)?Math.min(ev.x,dims().w+trayW()-R*1.3):ev.x;   // 以前の広い置き場に置いた丸も枠内に収める
+  const n=ev.pid, fs = n<10?R*1.3 : n<100?R*1.15 : R*0.9;
+  return `<g class="tok" data-ev="${ev.id}" data-pid="${ev.pid}" transform="translate(${ex},${ev.y})" opacity="${opacity}">`+
+    (selected?`<circle r="${R+R*0.28}" fill="none" stroke="#111" stroke-width="${R*0.16}" stroke-dasharray="${R*0.4} ${R*0.25}"/>`:'')+
+    `<circle r="${R}" fill="#fff" stroke="${col}" stroke-width="${R*0.2}"/>`+
+    `<text text-anchor="middle" dy="0.35em" font-size="${fs}" font-weight="700" fill="${col}" style="pointer-events:none">${n}</text></g>`;
+}
+function trajSvg(pts,pp,R0,alpha){
+  const R=Math.max(R0,uiR()*0.5);
+  let d='',arr='';
+  const col=personColor(pp.pid);
+  const k=pp.smooth ? (pp.tension??1)/6 : 0;
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i],b=pts[i+1];
+    if(isUnk(a)||isUnk(b)) continue;
+    const p0=(i>0&&!isUnk(pts[i-1]))?pts[i-1]:a;
+    const p3=(i+2<pts.length&&!isUnk(pts[i+2]))?pts[i+2]:b;
+    const c1={x:a.x+(b.x-p0.x)*k,y:a.y+(b.y-p0.y)*k};
+    const c2={x:b.x-(p3.x-a.x)*k,y:b.y-(p3.y-a.y)*k};
+    d+=`M${a.x},${a.y}C${c1.x},${c1.y} ${c2.x},${c2.y} ${b.x},${b.y}`;
+    if(Math.hypot(b.x-a.x,b.y-a.y)>R*1.5){
+      const mx=.125*a.x+.375*c1.x+.375*c2.x+.125*b.x, my=.125*a.y+.375*c1.y+.375*c2.y+.125*b.y;
+      const tx=.25*(c1.x-a.x)+.5*(c2.x-c1.x)+.25*(b.x-c2.x), ty=.25*(c1.y-a.y)+.5*(c2.y-c1.y)+.25*(b.y-c2.y);
+      const deg=Math.atan2(ty,tx)*180/Math.PI;
+      arr+=`<path d="M${R*.4},0L${-R*.3},${R*.34}L${-R*.3},${-R*.34}Z" transform="translate(${mx},${my}) rotate(${deg})" fill="${col}"/>`;
+    }
+  }
+  if(!d) return '';
+  return `<g opacity="${alpha}"><path d="${d}" fill="none" stroke="${col}" stroke-width="${R*0.2}" stroke-linecap="round" stroke-dasharray="${R*0.5} ${R*0.28}"/>${arr}</g>`;
+}
+
+function renderStage(){
+  buildIdx();
+  const {w,h}=dims(), tw=trayW(), R=baseR(), UR=uiR(), L=lblR();
+  U.lastSec=nowInt();
+  $('stage').setAttribute('viewBox',`0 0 ${w+tw} ${h}`);
+  /* 不明エリア（将棋の駒置き場） */
+  $('gTray').innerHTML=`<rect x="${w}" y="0" width="${tw}" height="${h}" fill="#f4efe0" stroke="#a89c7a" stroke-width="${UR*0.12}"/>`+
+    `<text x="${w+tw/2}" y="${UR*1.6}" text-anchor="middle" font-size="${UR*1.1}" font-weight="700" fill="#7a6d48" style="pointer-events:none">不明エリア</text>`+
+    `<text x="${w+tw/2}" y="${UR*2.9}" text-anchor="middle" font-size="${UR*0.75}" fill="#9a8d68" style="pointer-events:none">ここに置く</text>`;
+  /* エリア */
+  const editing=U.tool==='edit';
+  $('gAreas').innerHTML=S.areas.map((a,i)=>{
+    const col=COLORS[i%COLORS.length];
+    const cx=a.pts.reduce((s,p)=>s+p.x,0)/a.pts.length, cy=a.pts.reduce((s,p)=>s+p.y,0)/a.pts.length;
+    const sel=U.selArea===a.id;
+    return `<g class="area" data-id="${a.id}" style="pointer-events:${editing?'auto':'none'}">`+
+      `<polygon points="${a.pts.map(p=>p.x+','+p.y).join(' ')}" fill="${col}" fill-opacity="${sel?0.28:0.13}" stroke="${col}" stroke-width="${UR*(sel?0.2:0.12)}" stroke-linejoin="round"/>`+
+      `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="${UR*0.85}" font-weight="700" fill="${col}" stroke="#fff" stroke-width="${UR*0.25}" paint-order="stroke" style="pointer-events:none">${esc(areaName(a))}</text></g>`;
+  }).join('');
+  /* 人物と軌跡 */
+  const [s,e]=range();
+  const vis=[];
+  for(const k in idx){
+    const pid=+k; const all=pointsFor(idx[k],s,e);
+    if(!all.length) continue;
+    vis.push({pid,all,show:S.settings.latestOnly?all.slice(-1):all});
+  }
+  vis.sort((a,b)=>a.pid-b.pid);
+  let traj='',tok='',later='',labels='';
+  for(const v of vis){
+    const pp=S.persons[v.pid]||{};
+    const isSel=U.sel===v.pid;
+    if(isSel||S.settings.trajAll) traj+=trajSvg(v.all,pp,R,isSel?1:0.55);
+    v.show.forEach((ev,i)=>{
+      const last=i===v.show.length-1;
+      const t=tokenSvg(ev,R,last?1:0.4,isSel&&(last||U.selEv===ev.id));
+      if(isSel||last) later+=t; else tok+=t;
+      if(isSel && !last && v.show.length>1 && !U.follow) labels+=`<text x="${ev.x}" y="${ev.y-R-L*0.35}" text-anchor="middle" font-size="${L*0.7}" fill="#111" stroke="#fff" stroke-width="${L*0.2}" paint-order="stroke" style="pointer-events:none">${fmt(ev.t)}</text>`;
+    });
+  }
+  $('gTraj').innerHTML=traj;
+  $('gTok').innerHTML=tok+later+labels;
+  renderDraft(); renderHandles();
+}
+function renderDraft(){
+  const R=uiR(); let h='';
+  if(U.tool==='poly' && U.poly.length){
+    h+=`<polyline points="${U.poly.map(p=>p.x+','+p.y).join(' ')}" fill="rgba(37,99,235,.15)" stroke="#2563eb" stroke-width="${R*0.15}" stroke-dasharray="${R*0.4} ${R*0.25}"/>`;
+    h+=U.poly.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="${R*(i===0?0.5:0.3)}" fill="${i===0?'#16a34a':'#2563eb'}"/>`).join('');
+  }
+  if(U.tool==='rect' && U.rect){
+    const r=U.rect; h+=`<rect x="${Math.min(r.x0,r.x1)}" y="${Math.min(r.y0,r.y1)}" width="${Math.abs(r.x1-r.x0)}" height="${Math.abs(r.y1-r.y0)}" fill="rgba(37,99,235,.15)" stroke="#2563eb" stroke-width="${R*0.15}" stroke-dasharray="${R*0.4} ${R*0.25}"/>`;
+  }
+  $('gDraft').innerHTML=h;
+}
+function renderHandles(){
+  const R=uiR();
+  $('gHandles').innerHTML = U.tool!=='edit' ? '' :
+    S.areas.map(a=>a.pts.map((p,i)=>`<circle class="vh" data-a="${a.id}" data-i="${i}" cx="${p.x}" cy="${p.y}" r="${R*0.55}" fill="#fff" stroke="#111" stroke-width="${R*0.14}" style="cursor:move"/>`).join('')).join('');
+}
+
+/* ---- 時間範囲スライダー ---- */
+function renderSlider(){
+  const [s,e]=range();
+  $('rs').value=s; $('re').value=e;
+  $('fill').style.left=`calc(14px + (100% - 28px) * ${s/DAY_SEC})`;
+  $('fill').style.width=`calc((100% - 28px) * ${(e-s)/DAY_SEC})`;
+  $('rs').style.zIndex = s>DAY_SEC/2 ? 3 : 2; $('re').style.zIndex = s>DAY_SEC/2 ? 2 : 3;
+  $('rangeLabel').textContent = U.follow ? '現在時刻に追従中' : (s===e ? '1時点を表示' : `${fmtDur(e-s)}間を表示`);
+  if(document.activeElement!==$('rsT')) $('rsT').value=fmt(s);
+  if(document.activeElement!==$('reT')) $('reT').value=fmt(e);
+  $('btnFollow').classList.toggle('on',U.follow);
+  $('chkLatest').checked=S.settings.latestOnly;
+}
+function onSlide(which){
+  U.follow=false;
+  let s=+$('rs').value, e=+$('re').value;
+  if(which==='s') s=Math.min(s,e); else e=Math.max(e,s);
+  U.s=s; U.e=e; renderSlider(); renderStage();
+}
+$('rs').addEventListener('input',()=>onSlide('s'));
+$('re').addEventListener('input',()=>onSlide('e'));
+$('btnFollow').onclick=()=>{ U.follow=true; refresh(); };
+$('btnAll').onclick=()=>{ U.follow=false; U.s=0; U.e=DAY_SEC; refresh(); };
+function onRangeInput(which){
+  const t=hmToSec($(which==='s'?'rsT':'reT').value); if(t==null) return;
+  const cur=range(); U.follow=false; U.s=cur[0]; U.e=cur[1];
+  if(which==='s'){ U.s=t; if(U.e<t) U.e=t; } else { U.e=t; if(U.s>t) U.s=t; }
+  renderSlider(); renderStage();
+}
+$('rsT').onchange=()=>onRangeInput('s');
+$('reT').onchange=()=>onRangeInput('e');
+$('chkLatest').onchange=e=>{ S.settings.latestOnly=e.target.checked; renderStage(); save(); };
+
+/* ---- ツールバー ---- */
+function renderToolbar(){
+  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===U.tool));
+  let h='';
+  if(U.tool==='place'){
+    h=`<label>番号 <input type="number" id="placeNum" min="1" max="999" value="${U.placeNum}" style="width:84px"></label>
+       <button id="kChild" class="sm ${U.placeKind==='child'?'on':''}">園児</button>
+       <button id="kTeacher" class="sm ${U.placeKind==='teacher'?'on':''}">先生</button>
+       <span class="small">色</span><span class="swrow">${swHtml(U.placeColor,'pc')}</span>
+       <span class="small">平面図（または不明エリア）をタップ → 現在時刻 ${fmt(nowSec())} で配置</span>`;
+  } else if(U.tool==='poly'){
+    h=`<button id="polyDone" class="sm primary">✓ 完了</button><button id="polyUndo" class="sm">一つ戻す</button><button id="polyCancel" class="sm">取消</button>
+       <span class="small">角をタップ。最初の点(緑)をタップでも完了</span>`;
+  } else if(U.tool==='rect'){
+    h=`<span class="small">平面図上をドラッグして四角いエリアを作成</span>`;
+  } else if(U.tool==='edit'){
+    h=`<span class="small">白い点をドラッグで形を調整／エリアをタップで選択</span>`;
+  } else {
+    h=`<span class="small">丸をドラッグで移動（現在時刻で記録）／タップで選択／スクロールで拡大縮小／背景ドラッグで画面移動</span>`;
+  }
+  $('toolCtx').innerHTML=h;
+  const g=id=>$(id);
+  if(g('placeNum')) g('placeNum').oninput=e=>{ U.placeNum=clamp(parseInt(e.target.value)||1,1,999); };
+  if(g('kChild')) g('kChild').onclick=()=>{ U.placeKind='child'; renderToolbar(); };
+  if(g('kTeacher')) g('kTeacher').onclick=()=>{ U.placeKind='teacher'; renderToolbar(); };
+  document.querySelectorAll('#toolCtx [data-pc]').forEach(b=>b.onclick=()=>{ U.placeColor=b.dataset.pc||null; renderToolbar(); });
+  document.querySelectorAll('#toolCtx [data-pc-c]').forEach(i=>i.onchange=()=>{ U.placeColor=i.value; renderToolbar(); });
+  if(g('polyDone')) g('polyDone').onclick=finishPoly;
+  if(g('polyUndo')) g('polyUndo').onclick=()=>{ U.poly.pop(); renderDraft(); };
+  if(g('polyCancel')) g('polyCancel').onclick=()=>{ U.poly=[]; renderDraft(); };
+}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
+  U.tool=b.dataset.tool; U.poly=[]; U.rect=null;
+  if(U.tool==='place'){ U.follow=true; }
+  if(U.tool==='rect'||U.tool==='poly'||U.tool==='edit'){ U.tab='areas'; }
+  refresh();
+});
+
+/* ============ 入力：ポインタ操作 ============ */
+const stage=$('stage'), vp=$('viewport');
+function svgPt(e){
+  const m=stage.getScreenCTM().inverse();
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);
+  const {w,h}=dims();
+  return {x:clamp(p.x,0,w+trayW()), y:clamp(p.y,0,h)};
+}
+function cap(e){ try{stage.setPointerCapture(e.pointerId);}catch(_){} }
+
+stage.addEventListener('pointerdown',e=>{
+  if(e.button>0) return;
+  const p=svgPt(e);
+  const tok=e.target.closest('.tok');
+  if(tok && (U.tool==='move'||U.tool==='place')){ e.preventDefault(); cap(e); beginTokenDrag(e,tok,p); return; }
+  if(U.tool==='rect'){ e.preventDefault(); cap(e); U.rect={x0:p.x,y0:p.y,x1:p.x,y1:p.y}; U.drag={type:'rect'}; return; }
+  if(U.tool==='edit'){
+    const vh=e.target.closest('.vh');
+    if(vh){ e.preventDefault(); cap(e); U.drag={type:'vertex',a:+vh.dataset.a,i:+vh.dataset.i}; return; }
+  }
+  /* 背景：タップ判定＋パン */
+  cap(e);
+  U.drag={type:'pan',sx:e.clientX,sy:e.clientY,sl:vp.scrollLeft,st:vp.scrollTop,moved:false,p,target:e.target};
+});
+stage.addEventListener('pointermove',e=>{
+  const d=U.drag; if(!d) return;
+  if(d.type==='token'){
+    if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>5) d.moved=true;
+    if(d.moved){
+      const p=svgPt(e); d.x=p.x+d.ox; d.y=p.y+d.oy;
+      const {w,h}=dims(); d.x=clamp(d.x,0,w+trayW()); d.y=clamp(d.y,0,h);
+      d.g.setAttribute('transform',`translate(${d.x},${d.y})`);
+    }
+  } else if(d.type==='rect'){
+    const p=svgPt(e); U.rect.x1=p.x; U.rect.y1=p.y; renderDraft();
+  } else if(d.type==='vertex'){
+    const p=svgPt(e); const a=S.areas.find(a=>a.id===d.a); if(a){ a.pts[d.i]={x:p.x,y:p.y}; renderStage(); d.changed=true; }
+  } else if(d.type==='pan'){
+    const dx=e.clientX-d.sx, dy=e.clientY-d.sy;
+    if(Math.hypot(dx,dy)>6) d.moved=true;
+    if(d.moved){ vp.scrollLeft=d.sl-dx; vp.scrollTop=d.st-dy; }
+  }
+});
+function endDrag(e){
+  const d=U.drag; if(!d) return; U.drag=null;
+  if(d.type==='token'){
+    if(!d.moved){ select(d.pid,d.evId); return; }
+    const ev=S.events.find(x=>x.id===d.evId);
+    if(U.follow || U.tool==='place'){ const n=addMove(d.pid,d.x,d.y,nowSec()); U.selEv=n.id; }
+    else if(ev){ ev.x=d.x; ev.y=d.y; U.selEv=ev.id; }
+    U.sel=d.pid; refresh(); save();
+  } else if(d.type==='rect'){
+    const r=U.rect; U.rect=null;
+    if(r && Math.abs(r.x1-r.x0)>uiR() && Math.abs(r.y1-r.y0)>uiR()){
+      const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1);
+      createArea([{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}]);
+    } else renderDraft();
+  } else if(d.type==='vertex'){
+    if(d.changed){ refresh(); save(); }
+  } else if(d.type==='pan'){
+    if(!d.moved) onBackgroundTap(d.p,d.target);
+  }
+}
+stage.addEventListener('pointerup',endDrag);
+stage.addEventListener('pointercancel',endDrag);
+
+function beginTokenDrag(e,tok,p){
+  const evId=+tok.dataset.ev, pid=+tok.dataset.pid;
+  const ev=S.events.find(x=>x.id===evId); if(!ev) return;
+  U.drag={type:'token',g:tok,evId,pid,sx:e.clientX,sy:e.clientY,ox:ev.x-p.x,oy:ev.y-p.y,moved:false,x:ev.x,y:ev.y};
+}
+function onBackgroundTap(p,target){
+  if(U.tool==='place'){ placeAt(p); return; }
+  if(U.tool==='poly'){
+    const R=uiR();
+    if(U.poly.length>=3 && Math.hypot(p.x-U.poly[0].x,p.y-U.poly[0].y)<R*0.9){ finishPoly(); return; }
+    if(p.x>dims().w) return;
+    U.poly.push({x:p.x,y:p.y}); renderDraft(); return;
+  }
+  if(U.tool==='edit'){
+    const ar=target.closest&&target.closest('.area');
+    U.selArea=ar?+ar.dataset.id:null; refresh(); return;
+  }
+  if(U.tool==='move'){ U.sel=null; U.selEv=null; refresh(); }
+}
+function placeAt(p){
+  const num=clamp(parseInt($('placeNum')?.value||U.placeNum)||1,1,999);
+  ensurePerson(num,U.placeKind,U.placeColor);
+  const ev=addMove(num,p.x,p.y,nowSec());
+  U.sel=num; U.selEv=ev.id; U.follow=true;
+  let n=num+1; while(S.persons[n] && n<=999) n++;
+  U.placeNum=Math.min(n,999);
+  refresh(); save();
+}
+function select(pid,evId){
+  U.sel=pid; U.selEv=evId||null;
+  const inp=$('actIn');
+  if(!inp.value || /^\d+番、$/.test(inp.value)) inp.value=pid+'番、';
+  if(U.tab==='log'||U.tab==='persons'){ /* そのまま */ }
+  refresh();
+}
+
+/* ---- エリア ---- */
+function createArea(pts){
+  const a={id:S.nextId++,name:'',pts};
+  S.areas.push(a); U.selArea=a.id; U.poly=[]; U.rect=null; U.tab='areas';
+  refresh(); save();
+  setTimeout(()=>{ const i=document.querySelector(`[data-aname="${a.id}"]`); if(i){ i.scrollIntoView({block:'nearest'}); i.focus(); } },50);
+  toast('エリアを作成しました。「エリア」一覧で名称を入力できます');
+}
+function finishPoly(){
+  if(U.poly.length<3){ toast('3点以上タップしてください'); return; }
+  createArea(U.poly.slice());
+}
+
+/* スクロール（ホイール／トラックパッド）で、マウス位置を中心に拡大縮小 */
+vp.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=stage.getBoundingClientRect();
+  const fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height;
+  const dy=e.deltaMode===1?e.deltaY*16:e.deltaY;
+  setZoom(U.zoom*Math.exp(-clamp(dy,-100,100)*(e.ctrlKey?0.01:0.0025)));
+  const n=stage.getBoundingClientRect();
+  vp.scrollLeft+=n.left+fx*n.width-e.clientX;
+  vp.scrollTop+=n.top+fy*n.height-e.clientY;
+},{passive:false});
+function setZoom(z){ U.zoom=clamp(z,1,20); fit(); }
+$('btnZoomIn').onclick=()=>setZoom(U.zoom*1.25);
+$('btnZoomOut').onclick=()=>setZoom(U.zoom/1.25);
+
+/* ============ 行為の入力 ============ */
+function toHalf(s){ return s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)); }
+function kanjiToNum(s){
+  const d={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  if(/^[〇零一二三四五六七八九]+$/.test(s)) return +[...s].map(c=>d[c]).join('');
+  let n=0,cur=0;
+  for(const c of s){
+    if(c==='百'){ n+=(cur||1)*100; cur=0; }
+    else if(c==='十'){ n+=(cur||1)*10; cur=0; }
+    else if(c in d) cur=d[c];
+    else return NaN;
+  }
+  return n+cur;
+}
+function parseAction(raw){
+  const s=toHalf(String(raw).trim());
+  const m=s.match(/^第?([0-9]+|[〇零一二三四五六七八九十百]+)\s*(?:番目?|ばん)?\s*(?:の|は|が)?\s*[、,，.。:：\s\-－−‐‑–—―ーｰ~〜・\/／]*(.*)$/);
+  if(!m) return null;
+  const num=/^\d+$/.test(m[1])?parseInt(m[1],10):kanjiToNum(m[1]);
+  const text=m[2].trim();
+  if(!(num>=1&&num<=999)||!text) return null;
+  return {num,text};
+}
+function recordAction(num,text,sec){
+  const a={id:S.nextId++,pid:num,t:Math.floor(sec),text};
+  S.actions.push(a);
+  refresh(); save();
+  const unreg=!S.persons[num]?'（※その番号の人はまだ配置されていません）':'';
+  toast(`${num}番「${text}」を ${fmt(a.t)} に記録${unreg}`);
+}
+function submitText(){
+  const inp=$('actIn'); const r=parseAction(inp.value);
+  if(!r){ toast('「11番、ままごと遊び」の形式で入力してください'); return; }
+  recordAction(r.num,r.text,nowSec());
+  inp.value=''; if(U.sel===r.num) inp.value=r.num+'番、';
+}
+$('actBtn').onclick=submitText;
+$('actIn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); submitText(); } });
+
+/* ---- 音声入力 ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function micStatus(t){ $('micStatus').textContent=t||''; }
+function handleVoice(txt,sec){
+  const r=parseAction(txt);
+  if(r){ recordAction(r.num,r.text,sec); micStatus('✓ '+txt); }
+  else { $('actIn').value=txt; toast('番号が聞き取れませんでした。入力欄で直して「記録」を押してください'); }
+}
+function startMic(){
+  if(!SR){ toast('このブラウザは音声入力に未対応です（iPad は Safari、PC は Chrome/Edge をお使いください）'); return; }
+  rec=new SR(); rec.lang='ja-JP'; rec.continuous=true; rec.interimResults=true;
+  let uSec=null;
+  rec.onresult=ev=>{
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const r=ev.results[i];
+      if(uSec==null) uSec=nowSec();           // 発話の最初に聞き取れた時刻
+      if(r.isFinal){ handleVoice(r[0].transcript,uSec); uSec=null; }
+      else micStatus('聞き取り中… '+r[0].transcript);
+    }
+  };
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){ stopMic(); toast('マイクの使用が許可されていません'); }
+  };
+  rec.onend=()=>{ if(U.listening) setTimeout(()=>{ try{rec.start();}catch(_){} },250); };
+  try{ rec.start(); U.listening=true; $('micBtn').classList.add('rec'); $('micBtn').textContent='● 聞いています'; micStatus('「11番、ままごと遊び」のように話してください'); }
+  catch(err){ toast('音声入力を開始できませんでした'); }
+}
+function stopMic(){
+  U.listening=false; $('micBtn').classList.remove('rec'); $('micBtn').textContent='🎤 音声'; micStatus('');
+  try{ rec&&rec.stop(); }catch(_){}
+}
+$('micBtn').onclick=()=>U.listening?stopMic():startMic();
+
+/* ============ サイドパネル ============ */
+document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.onclick=()=>{ U.tab=b.dataset.tab; renderPanel(); });
+function renderPanel(){
+  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===U.tab));
+  const P=$('panel');
+  ({log:panelLog,areas:panelAreas,persons:panelPersons,data:panelData})[U.tab](P);
+}
+const badge=(pid)=>`<span class="badge" style="background:${personColor(pid)}" data-selp="${pid}">${pid}</span>`;
+
+function panelLog(P){
+  let list=S.actions.slice().sort((a,b)=>b.t-a.t||b.id-a.id);
+  if(U.logOnlySel&&U.sel) list=list.filter(a=>a.pid===U.sel);
+  const total=list.length; list=list.slice(0,300);
+  const [rs,re]=range();
+  const nowRows=Object.keys(idx).map(Number).sort((a,b)=>a-b).filter(pid=>pointsFor(idx[pid],rs,re).length).map(pid=>({pid,act:lastActionOf(pid,re)})).filter(r=>r.act);
+  const nowHtml=`<div class="h" style="margin-top:0">${U.follow?'いま':fmt(re)+' 時点'}の行為（図面に出ている人）</div>`+
+    (nowRows.length?nowRows.map(r=>`<div class="row" style="gap:6px">${badge(r.pid)}<span style="flex:1">${esc(r.act.text)}</span><span class="small">${fmt(r.act.t)}</span></div>`).join(''):'<div class="small">まだ行為の記録がありません。</div>')+`<div class="h">行為の記録一覧</div>`;
+  P.innerHTML=nowHtml+`<label class="small" style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input type="checkbox" id="logSel" ${U.logOnlySel?'checked':''}> 選択中の人だけ表示（${U.sel?U.sel+'番':'未選択'}）</label>
+    <div class="small">行為は「記録時刻」から次の行為まで続くものとして扱います。時刻・内容はここで修正できます。（全${total}件）</div>`+
+    (list.length?list.map(a=>{
+      const mv=pointsFor(idx[a.pid]||[],a.t,a.t).slice(-1)[0];
+      return `<div class="row" data-aid="${a.id}">
+        <input type="time" step="1" min="08:00:00" max="16:00:00" value="${fmt(a.t)}" data-f="t">
+        ${badge(a.pid)}
+        <input type="text" value="${esc(a.text)}" data-f="text">
+        <button class="sm danger" data-del="${a.id}">×</button></div>
+        ${mv?`<div class="small" style="margin:-2px 0 2px 112px">${esc(placeName(mv))}</div>`:''}`;
+    }).join(''):'<p class="small">まだ行為の記録はありません。下の入力欄に「11番、ままごと遊び」と入力するか、🎤 を押して話してください。</p>');
+  $('logSel')&&($('logSel').onchange=e=>{ U.logOnlySel=e.target.checked; renderPanel(); });
+  P.querySelectorAll('[data-selp]').forEach(b=>b.onclick=()=>select(+b.dataset.selp));
+  P.querySelectorAll('[data-aid] input').forEach(inp=>inp.onchange=()=>{
+    const a=S.actions.find(x=>x.id===+inp.closest('[data-aid]').dataset.aid); if(!a) return;
+    if(inp.dataset.f==='t'){ const s=hmToSec(inp.value); if(s!=null) a.t=s; }
+    else a.text=inp.value.trim()||a.text;
+    refresh(); save();
+  });
+  P.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ S.actions=S.actions.filter(x=>x.id!==+b.dataset.del); refresh(); save(); });
+}
+
+function panelAreas(P){
+  P.innerHTML=`<div class="small">「エリア(四角)」「エリア(多角形)」で平面図を囲むと、ここに追加されます。名称は後からでも入力・変更できます。</div>`+
+    (S.areas.length?S.areas.map((a,i)=>`<div class="row ${U.selArea===a.id?'sel':''}" data-id="${a.id}">
+      <span class="badge" style="background:${COLORS[i%COLORS.length]};border-radius:6px">${i+1}</span>
+      <input type="text" data-aname="${a.id}" value="${esc(a.name)}" placeholder="名称を入力（例：ままごとコーナー）">
+      <button class="sm danger" data-adel="${a.id}">削除</button></div>`).join(''):'<p class="small">エリアはまだありません。</p>');
+  P.querySelectorAll('[data-aname]').forEach(inp=>{
+    inp.onchange=()=>{ const a=S.areas.find(x=>x.id===+inp.dataset.aname); if(a){ a.name=inp.value.trim(); renderStage(); save(); } };
+    inp.onfocus=()=>{ U.selArea=+inp.dataset.aname; renderStage(); };
+  });
+  P.querySelectorAll('[data-adel]').forEach(b=>b.onclick=()=>{
+    if(!confirm('このエリアを削除しますか？（記録した丸や行為は消えません）')) return;
+    S.areas=S.areas.filter(x=>x.id!==+b.dataset.adel); refresh(); save();
+  });
+}
+
+function panelPersons(P){
+  const pids=Object.keys(S.persons).map(Number).sort((a,b)=>a-b);
+  const [s,e]=range();
+  let h=`<div class="h" style="margin-top:0">人物（タップで選択＝軌跡を表示）</div><div class="chips">`+
+    (pids.length?pids.map(p=>{
+      const here=pointsFor(idx[p]||[],s,e).length>0;
+      return `<span class="badge ${U.sel===p?'sel':''} ${here?'':'gone'}" style="background:${personColor(p)}" data-selp="${p}">${p}</span>`;
+    }).join(''):'<span class="small">「➕ 配置」で園児・先生を置くとここに並びます</span>')+`</div>`;
+  const pp=S.persons[U.sel];
+  if(pp){
+    const evs=(idx[U.sel]||[]).slice().sort((a,b)=>b.t-a.t);
+    h+=`<div class="h">${U.sel}番 の設定</div>
+      <div class="kv"><span>区分</span><select id="pKind"><option value="child" ${pp.kind==='child'?'selected':''}>園児</option><option value="teacher" ${pp.kind==='teacher'?'selected':''}>先生</option></select></div>
+      <div class="kv"><span>色</span><span class="swrow">${swHtml(pp.color,'pcol')}</span></div>
+      <div class="small">年齢の違う園児を見分けるために、色を変えられます。</div>
+      <div class="kv"><label><input type="checkbox" id="pSmooth" ${pp.smooth?'checked':''}> 軌跡を丸くする</label>
+        <input type="range" id="pTension" min="0.3" max="2" step="0.1" value="${pp.tension??1}" style="flex:1;min-width:100px" ${pp.smooth?'':'disabled'}></div>
+      <div class="h">移動の記録（${evs.length}件）</div>`+
+      evs.map(ev=>`<div class="row ${U.selEv===ev.id?'sel':''}" data-eid="${ev.id}">
+        <input type="time" step="1" min="08:00:00" max="16:00:00" value="${fmt(ev.t)}">
+        <span style="flex:1">${esc(placeName(ev)||'（エリア外）')}</span>
+        <button class="sm danger" data-edel="${ev.id}">×</button></div>`).join('')+
+      `<div style="margin-top:12px"><button class="danger sm" id="pDel">この人物の記録をすべて削除</button></div>`;
+  }
+  P.innerHTML=h;
+  P.querySelectorAll('[data-selp]').forEach(b=>b.onclick=()=>select(+b.dataset.selp));
+  if(pp){
+    $('pKind').onchange=e=>{ pp.kind=e.target.value; refresh(); save(); };
+    P.querySelectorAll('[data-pcol]').forEach(b=>b.onclick=()=>{ pp.color=b.dataset.pcol||null; refresh(); save(); });
+    P.querySelectorAll('[data-pcol-c]').forEach(i=>{
+      i.oninput=()=>{ pp.color=i.value; renderStage(); };
+      i.onchange=()=>{ pp.color=i.value; refresh(); save(); };
+    });
+    $('pSmooth').onchange=e=>{ pp.smooth=e.target.checked; refresh(); save(); };
+    $('pTension').oninput=e=>{ pp.tension=+e.target.value; renderStage(); };
+    $('pTension').onchange=()=>save();
+    P.querySelectorAll('[data-eid] input').forEach(inp=>inp.onchange=()=>{
+      const ev=S.events.find(x=>x.id===+inp.closest('[data-eid]').dataset.eid); const t=hmToSec(inp.value);
+      if(ev&&t!=null){ ev.t=t; refresh(); save(); }
+    });
+    P.querySelectorAll('[data-eid]').forEach(r=>r.onclick=ev=>{ if(ev.target.tagName==='INPUT'||ev.target.tagName==='BUTTON') return; U.selEv=+r.dataset.eid; renderStage(); renderPanel(); });
+    P.querySelectorAll('[data-edel]').forEach(b=>b.onclick=()=>{ S.events=S.events.filter(x=>x.id!==+b.dataset.edel); refresh(); save(); });
+    $('pDel').onclick=()=>{
+      if(!confirm(`${U.sel}番の移動・行為の記録をすべて削除しますか？`)) return;
+      const id=U.sel; S.events=S.events.filter(x=>x.pid!==id); S.actions=S.actions.filter(x=>x.pid!==id); delete S.persons[id]; U.sel=null; refresh(); save();
+    };
+  }
+}
+
+function panelData(P){
+  P.innerHTML=`<div class="h" style="margin-top:0">平面図</div>
+    <div class="kv"><button id="bImg" class="primary">平面図の画像を読み込む</button><button id="bDemo">デモ平面図で試す</button></div>
+    <div class="h">表示</div>
+    <div class="kv"><label>丸の大きさ（微調整）×<span id="sSizeV">${sizeK()}</span> <input type="range" id="sSize" min="0.1" max="1" step="0.05" value="${sizeK()}"></label></div>
+    <div class="small">丸は、A3用紙に 1/50 で印刷したとき直径12mm（実寸0.6m）を基準に、上の「縮尺」に合わせて小さくなります（1/100で6mm、1/200で3mm、…）。この大きさが最大で、スライダーは小さくする方向だけに動きます（×1が最大、×0.1で1/10）。</div>
+    <div class="kv"><label><input type="checkbox" id="sTraj" ${S.settings.trajAll?'checked':''}> 全員の軌跡を表示</label></div>
+    <div class="h">データの書き出し・保存</div>
+    <div class="kv"><button id="bCsvM">移動記録 CSV</button><button id="bCsvA">行為記録 CSV</button></div>
+    <div class="kv"><button id="bJson">バックアップ(JSON)を保存</button><button id="bLoad">JSONを読み込む</button></div>
+    <div class="small">データはこの端末のブラウザに自動保存されます。念のため、調査後は CSV と JSON を書き出してください。</div>
+    <div class="h">リセット</div>
+    <div class="kv"><button id="bClearRec" class="danger">記録だけ消す（平面図・エリアは残す）</button></div>
+    <div class="kv"><button id="bClearAll" class="danger">すべて消す</button></div>
+    <div class="h">使い方</div>
+    <div class="help small">
+      <p>1. 平面図を読み込み → 「エリア」で部屋の区画を囲む</p>
+      <p>2. 「➕ 配置」で番号を決め、8:00 の位置をタップ（番号は自動で次へ進みます）</p>
+      <p>3. 「▶ 開始」で時間が進む。丸をドラッグするとその時刻の移動として記録</p>
+      <p>4. 「11番、ままごと遊び」と入力 or 🎤 で話すと行為を記録（音声は話し始めた時刻）</p>
+      <p>5. 下のスライダーの両端を動かして表示する時間帯を選択。「人物・軌跡」で軌跡を表示</p>
+    </div>`;
+  $('bImg').onclick=()=>$('fileImg').click();
+  $('bDemo').onclick=()=>setPlan(makeDemoPlan());
+  $('sSize').oninput=e=>{ S.settings.size=+e.target.value; $('sSizeV').textContent=sizeK(); updateScaleUI(); renderStage(); };
+  $('sSize').onchange=save;
+  $('sTraj').onchange=e=>{ S.settings.trajAll=e.target.checked; renderStage(); save(); };
+  $('bCsvM').onclick=exportMoves; $('bCsvA').onclick=exportActions;
+  $('bJson').onclick=()=>download('保育室記録_'+stamp()+'.json',JSON.stringify(S),'application/json');
+  $('bLoad').onclick=()=>$('fileJson').click();
+  $('bClearRec').onclick=()=>{ if(confirm('移動・行為の記録をすべて消します。よろしいですか？')){ S.events=[];S.actions=[];S.persons={};S.clock.base=0;U.running=false;U.sel=null;U.placeNum=1;refresh();save(); } };
+  $('bClearAll').onclick=()=>{ if(confirm('平面図・エリア・記録をすべて消します。よろしいですか？')){ resetAll(); } };
+}
+
+/* ============ 読み込み・書き出し ============ */
+$('fileImg').onchange=e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      let w=im.naturalWidth,h=im.naturalHeight,src=fr.result;
+      const mx=Math.max(w,h);
+      if(mx>2600||f.size>6e6){
+        const k=Math.min(1,2600/mx); w=Math.round(w*k); h=Math.round(h*k);
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
+        src=c.toDataURL('image/jpeg',0.9);
+      }
+      setPlan({src,w,h});
+    };
+    im.onerror=()=>toast('画像を読み込めませんでした（JPG/PNG をお使いください。PDF は画像に変換してください）');
+    im.src=fr.result;
+  };
+  fr.readAsDataURL(f);
+};
+function setPlan(p){
+  if((S.events.length||S.areas.length) && S.plan && (S.plan.w!==p.w||S.plan.h!==p.h)){
+    if(!confirm('平面図の大きさが変わるため、すでに記録した位置やエリアがずれる場合があります。差し替えますか？')) return;
+  }
+  S.plan=p; renderPlanImage(); refresh(); save(); toast('平面図を読み込みました。上の「A3 縮尺」を図面に合わせてください');
+}
+function makeDemoPlan(){
+  const w=1200,h=800,c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,w,h);
+  x.strokeStyle='#222'; x.lineWidth=8; x.strokeRect(30,30,w-60,h-60);
+  x.fillStyle='#fff'; x.fillRect(500,h-36,200,12); // 出入口
+  x.lineWidth=2; x.strokeStyle='#555'; x.fillStyle='#e8e8e8';
+  const box=(a,b,cw,d,t)=>{ x.fillRect(a,b,cw,d); x.strokeRect(a,b,cw,d); if(t){ x.fillStyle='#444'; x.font='22px sans-serif'; x.textAlign='center'; x.fillText(t,a+cw/2,b+d/2+8); x.fillStyle='#e8e8e8'; } };
+  box(60,60,260,90,'ままごと台'); box(60,170,120,160,'棚'); box(360,60,300,60,'ロッカー');
+  box(380,300,160,100,'机'); box(580,300,160,100,'机'); box(380,440,160,100,'机'); box(580,440,160,100,'机');
+  box(900,60,240,120,'積み木棚'); box(950,600,190,130,'絵本コーナー'); box(60,600,240,130,'トイレ');
+  return {src:c.toDataURL('image/png'),w,h};
+}
+function download(name,text,type){
+  const blob=new Blob([text],{type:type||'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
+}
+const stamp=()=>{ const d=new Date(),p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
+const csv = rows => '﻿'+rows.map(r=>r.map(v=>{ v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(',')).join('\r\n');
+function exportMoves(){
+  const w=dims().w;
+  const rows=[['番号','区分','色','時刻','経過秒','x','y','エリア']];
+  S.events.slice().sort((a,b)=>a.pid-b.pid||a.t-b.t).forEach(ev=>rows.push([ev.pid,KIND[(S.persons[ev.pid]||{kind:'child'}).kind].label,personColor(ev.pid),fmtS(ev.t),ev.t,Math.round(ev.x),Math.round(ev.y),placeName(ev)]));
+  download('移動記録_'+stamp()+'.csv',csv(rows),'text/csv');
+}
+function exportActions(){
+  const rows=[['番号','区分','色','時刻','行為','その時のエリア']];
+  buildIdx();
+  S.actions.slice().sort((a,b)=>a.pid-b.pid||a.t-b.t).forEach(a=>{
+    const mv=pointsFor(idx[a.pid]||[],a.t,a.t).slice(-1)[0];
+    rows.push([a.pid,KIND[(S.persons[a.pid]||{kind:'child'}).kind].label,personColor(a.pid),fmtS(a.t),a.text,mv?placeName(mv):'']);
+  });
+  download('行為記録_'+stamp()+'.csv',csv(rows),'text/csv');
+}
+$('fileJson').onchange=e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      const d=JSON.parse(fr.result); if(!d||d.v!==1||!Array.isArray(d.events)) throw 0;
+      if(!confirm('現在のデータを置き換えて読み込みます。よろしいですか？')) return;
+      adopt(d); refresh(); save(); renderPlanImage(); toast('読み込みました');
+    }catch(_){ toast('このファイルは読み込めません'); }
+  };
+  fr.readAsText(f);
+};
+function adopt(d){
+  S=Object.assign({
+    v:1,plan:null,areas:[],persons:{},events:[],actions:[],
+    settings:{size:1,scale:50,showActions:true,latestOnly:false,trajAll:false},clock:{base:0,snap:0},nextId:1
+  },d);
+  S.settings=Object.assign({size:1,scale:50,showActions:true,latestOnly:false,trajAll:false},d.settings||{});
+  S.settings.size=clamp(+S.settings.size||1,0.1,1);
+  S.clock={base:d.clock?.snap??d.clock?.base??0,snap:0};
+  U.running=false; U.sel=null; U.selEv=null; U.selArea=null;
+  const mx=Math.max(0,...Object.keys(S.persons).map(Number)); U.placeNum=Math.min(999,mx+1);
+}
+function resetAll(){
+  adopt({}); renderPlanImage(); refresh(); save();
+}
+
+/* ============ 保存（IndexedDB） ============ */
+let db=null,saveT=null;
+function idb(){
+  return new Promise((res,rej)=>{
+    if(db) return res(db);
+    const r=indexedDB.open('kids-tracker',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>{ db=r.result; res(db); };
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function idbGet(k){ const d=await idb(); return new Promise((res,rej)=>{ const q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
+async function idbSet(k,v){ const d=await idb(); return new Promise((res,rej)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
+function save(){
+  $('saveInd').textContent='保存中…';
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    S.clock.snap=nowSec();
+    try{ await idbSet('state',S); $('saveInd').textContent='✓ 自動保存済み'; }
+    catch(_){ $('saveInd').textContent='⚠ 保存できません（書き出しを推奨）'; }
+  },400);
+}
+setInterval(()=>{ if(U.running) save(); },15000);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(); });
+
+/* ============ 共通 ============ */
+function updateScaleUI(){
+  $('scaleSel').value=String(S.settings.scale||50);
+  const mm=circleMm()*sizeK();
+  $('diaLbl').textContent=`丸の直径 ${Math.round(mm*10)/10}mm`;
+}
+$('scaleSel').onchange=e=>{ S.settings.scale=+e.target.value; updateScaleUI(); renderStage(); save(); };
+function refresh(){ updateScaleUI(); updateClock(); renderStage(); renderSlider(); renderToolbar(); renderPanel(); $('setTime').value=fmt(nowSec()); }
+let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200); }
+
+$('btnStart').onclick=startTimer;
+$('btnPause').onclick=pauseTimer;
+$('btnSetTime').onclick=()=>{ const s=hmToSec($('setTime').value); if(s==null){ toast('時刻を選んでください'); return; } setClock(s); };
+$('speed').onchange=e=>{ const run=U.running; if(run) { S.clock.base=nowSec(); U.startedAt=Date.now(); } U.speed=+e.target.value; };
+
+(async function init(){
+  try{ const d=await idbGet('state'); if(d&&d.v===1) adopt(d); }catch(_){}
+  renderPlanImage(); refresh();
+  if(!S.plan) toast('まず「設定・データ」から平面図を読み込んでください（デモ平面図もあります）');
+  if(!SR) $('micBtn').title='このブラウザは音声入力に未対応です';
+})();
+</script>
+</body>
+</html>
